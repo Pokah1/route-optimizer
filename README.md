@@ -1,73 +1,121 @@
-# React + TypeScript + Vite
+# 🚀 Route Optimizer
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A smart logistics routing tool built with React and TypeScript that helps determine the most efficient path between multiple delivery locations.
 
-Currently, two official plugins are available:
+---
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## 🧠 Overview
 
-## React Compiler
+This project simulates a real-world delivery routing system.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Users can:
 
-## Expanding the ESLint configuration
+* Add delivery points directly on a map
+* Visualize routes between locations
+* Optimize the route using a greedy algorithm (Nearest Neighbor)
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+The goal is to explore how routing systems work under the hood—combining UI, algorithms, and real-world problem solving.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+---
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## ✨ Features
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+* 📍 Interactive map (click to add delivery points)
+* 📌 Dynamic markers for each stop
+* 🔗 Route visualization using polylines
+* ⚡ Route optimization (Nearest Neighbor algorithm)
+* 🔄 Real-time UI updates based on state
+
+---
+
+## 🛠️ Tech Stack
+
+* React (Vite)
+* TypeScript
+* Leaflet (via React Leaflet)
+* OpenStreetMap tiles
+
+---
+
+## 🧱 Project Structure
+
+```
+src/
+  components/
+    MapView.tsx
+  utils/
+    routeOptimizer.ts
+  types.ts
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+---
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## 🧮 Algorithm
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+This project currently uses a **Greedy Nearest Neighbor approach**:
+
+1. Start from the first point
+2. Always visit the nearest unvisited point
+3. Repeat until all points are covered
+
+> Note: This does not guarantee the perfect route, but provides a fast and practical approximation.
+
+---
+
+## 🚀 Getting Started
+
+### 1. Clone the repository
+
 ```
+git clone https://github.com/YOUR_USERNAME/route-optimizer.git
+cd route-optimizer
+```
+
+### 2. Install dependencies
+
+```
+npm install
+```
+
+### 3. Run the development server
+
+```
+npm run dev
+```
+
+---
+
+## 📍 Usage
+
+1. Click anywhere on the map to add delivery points
+2. Watch the route connect in order of selection
+3. Click **"Optimize Route"** to generate a smarter path
+
+---
+
+## 🧭 Roadmap
+
+* [ ] Show total distance of route
+* [ ] Add priority-based delivery stops
+* [ ] Integrate real road routing (API)
+* [ ] Route animation (simulate delivery movement)
+* [ ] Save/load routes
+
+---
+
+## 📌 Notes
+
+* Distance is currently calculated using straight-line (Euclidean) distance
+* Future versions will use real road data for accuracy
+
+---
+
+## 🤝 Contributing
+
+This is a personal learning project, but suggestions and improvements are welcome.
+
+---
+
+## 📄 License
+
+MIT License
