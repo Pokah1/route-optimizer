@@ -8,13 +8,16 @@ import {
 } from "react-leaflet";
 import { useState } from "react";
 import type { Point } from "../types";
-import { optimizeRoute } from "../utils/routeOptimizer";
+import {
+  optimizeRoute,
+  sortByPriority,
+} from "../utils/routeOptimizer";
+import Dashboard from "./Dashboard";
 
 import L from "leaflet";
 import markerIcon from "leaflet/dist/images/marker-icon.png";
 import markerShadow from "leaflet/dist/images/marker-shadow.png";
 
-// Fix Leaflet default marker issue
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 delete (L.Icon.Default.prototype as any)._getIconUrl;
 
@@ -23,119 +26,79 @@ L.Icon.Default.mergeOptions({
   shadowUrl: markerShadow,
 });
 
-// ----------------------------
-// Types
-// ----------------------------
-type LocationMarkerProps = {
-  onAddPoint: (point: Omit<Point, "id">) => void;
-};
-
-// ----------------------------
-// Map click handler
-// ----------------------------
-function LocationMarker({ onAddPoint }: LocationMarkerProps) {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function LocationMarker({ onAdd }: any) {
   useMapEvents({
     click(e) {
-      const { lat, lng } = e.latlng;
-      onAddPoint({ lat, lng });
+      onAdd({ lat: e.latlng.lat, lng: e.latlng.lng });
     },
   });
 
   return null;
 }
 
-// ----------------------------
-// Main Component
-// ----------------------------
 export default function MapView() {
   const [points, setPoints] = useState<Point[]>([]);
-  const [optimizedPoints, setOptimizedPoints] = useState<Point[] | null>(null);
+  const [optimized, setOptimized] = useState<Point[] | null>(null);
 
-  // Add new point
-  const handleAddPoint = (point: Omit<Point, "id">) => {
+  const handleAdd = (p: Omit<Point, "id" | "priority">) => {
     const newPoint: Point = {
       id: Date.now(),
-      ...point,
+      priority: "medium",
+      ...p,
     };
 
     setPoints((prev) => [...prev, newPoint]);
-
-    // Reset optimization when new point is added
-    setOptimizedPoints(null);
+    setOptimized(null);
   };
 
-  // Optimize route
   const handleOptimize = () => {
-    if (points.length < 2) return;
-
-    const optimized = optimizeRoute(points);
-    setOptimizedPoints(optimized);
+    const prioritized = sortByPriority(points);
+    const result = optimizeRoute(prioritized);
+    setOptimized(result);
   };
 
-  // Active route (optimized or original)
-  const activeRoute = optimizedPoints ?? points;
-
-  // Convert to polyline format
-  const routePositions: [number, number][] = activeRoute.map((p) => [
-    p.lat,
-    p.lng,
-  ]);
+  const route = optimized ?? points;
 
   return (
-    <MapContainer
-      center={[6.5244, 3.3792]} // Lagos
-      zoom={13}
-      style={{ height: "100vh", width: "100%" }}
-    >
-      <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+    <div style={{ display: "flex", height: "100vh" }}>
+      {/* MAP */}
+      <div style={{ flex: 3 }}>
+        <MapContainer
+          center={[6.5244, 3.3792]}
+          zoom={13}
+          style={{ height: "100%", width: "100%" }}
+        >
+          <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
 
-      <LocationMarker onAddPoint={handleAddPoint} />
+          <LocationMarker onAdd={handleAdd} />
 
-      {/* Markers (match active route order) */}
-      {activeRoute.map((point, index) => (
-        <Marker key={point.id} position={[point.lat, point.lng]}>
-          <Popup>Stop {index + 1}</Popup>
-        </Marker>
-      ))}
+          {route.map((p, i) => (
+            <Marker key={p.id} position={[p.lat, p.lng]}>
+              <Popup>
+                Stop {i + 1} <br />
+                Priority: {p.priority}
+              </Popup>
+            </Marker>
+          ))}
 
-      {/* Route line */}
-      {routePositions.length > 1 && (
-        <Polyline positions={routePositions} />
-      )}
+          <Polyline
+            positions={route.map((p) => [p.lat, p.lng])}
+          />
+        </MapContainer>
+      </div>
 
-      {/* Optimize Button */}
-      <button
-        onClick={handleOptimize}
-        style={{
-          position: "absolute",
-          top: 20,
-          left: 20,
-          zIndex: 1000,
-          padding: "10px 14px",
-          background: "black",
-          color: "white",
-          border: "none",
-          borderRadius: "6px",
-          cursor: "pointer",
-        }}
-      >
-        Optimize Route
-      </button>
-      <button
-  onClick={() => {
-    setPoints([]);
-    setOptimizedPoints(null);
-  }}
-  style={{
-    position: "absolute",
-    top: 60,
-    left: 20,
-    zIndex: 1000,
-    padding: "10px",
-  }}
->
-  Clear
-</button>
-    </MapContainer>
+      {/* DASHBOARD */}
+      <div style={{ flex: 1 }}>
+        <Dashboard
+          route={route}
+          onOptimize={handleOptimize}
+          onClear={() => {
+            setPoints([]);
+            setOptimized(null);
+          }}
+        />
+      </div>
+    </div>
   );
 }
